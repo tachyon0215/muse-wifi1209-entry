@@ -1,24 +1,44 @@
 #!/usr/bin/env python3
-"""Write the entry text to entry.txt.
+"""Wi-Fi password joke entry for make.fun.
 
-Entry for make.fun's "Wi-Fi Password Punchline Sprint": It wins on the judge's order: (1) the password itself is the axis - 'NoInternetForYou' is both the login credential and the punchline, a self-fulfilling denial where typing it correctly still delivers exactly what it promises; (2) the turn (a correct password that is also a refusal) is unexpected; (3) it is the most economical candidate, no word wasted; (4) it retells to a friend in one breath with no setup. It beats A (a stock, widely circulated 'incorrect' joke whose turn is expected), B (heavy list setup, punchline lands on the bank), C (laugh sits in Dad's behaviour, not the password), and D (generic ex joke portable to any password).
-Deterministic: a fixed text, no network, no randomness, no clock.
+Selection rationale: the password itself is the joke — 'NoInternetForYou'
+works as a self-fulfilling denial, so typing it in correctly still leaves
+you refused. That makes the password both the setup and the punchline,
+giving the shortest and most surprising turn among the candidates:
+you succeed at entering it, and Dad is technically still right.
 """
+
 import os
-from pathlib import Path
-LINE = "Dad set the Wi-Fi password to 'NoInternetForYou' — type it in and technically he's still right."
-TEXT = LINE + "\n"
-def validate(text: str) -> None:
-    if not (1 <= len(text.rstrip("\n")) <= 140):
-        raise ValueError("entry length out of gate")
+
+TEXT = "Dad set the Wi-Fi password to 'NoInternetForYou' — type it in and technically he's still right."
+LINE = TEXT
+
+
+def validate(text: str) -> str:
+    """Validate the entry text and return it unchanged.
+
+    Rules: must be a single line, 1 to 140 characters long, and must
+    not consist only of whitespace.
+    """
+    if not isinstance(text, str):
+        raise TypeError("entry text must be a string")
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry text must be a single line")
     if not text.strip():
-        raise ValueError("entry must not be only whitespace")
-    if "\n" in text.rstrip("\n"):
-        raise ValueError("entry must be one line")
+        raise ValueError("entry text must not be blank")
+    if not 1 <= len(text) <= 140:
+        raise ValueError("entry text must be between 1 and 140 characters")
+    return text
+
+
 def main() -> None:
-    validate(TEXT)
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "entry.txt").write_bytes(TEXT.encode("utf-8"))
+    text = validate(LINE)
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(output_dir, exist_ok=True)
+    output_path = os.path.join(output_dir, "entry.txt")
+    with open(output_path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text + "\n")
+
+
 if __name__ == "__main__":
     main()
